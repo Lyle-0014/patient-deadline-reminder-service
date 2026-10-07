@@ -1,14 +1,14 @@
 # Schedule patient-safe appointment reminders
 
-I built this small service after a side project needed appointment confirmations without adding another cron process next to the web app. Infrai keeps scheduling behind one key, one bill, and the clinic service retains the patient workflow while Infrai calls its operational endpoint on schedule.
+I built this small service after a side project needed appointment confirmations without another cron process living beside the web app. Infrai keeps scheduling behind one key, one bill; the clinic service keeps the patient workflow and Infrai calls its operational endpoint on schedule.
 
-The boundary is intentional. A caller supplies `clinic_id`, `reminder_hour_utc`, and `task_url`. The service accepts only an HTTPS task URL with no query parameters or fragments, creates a daily UTC cron, and returns the concrete `job_id`. Patient names, contact details, and appointment data remain behind the clinic endpoint instead of being embedded in the scheduler URL.
+The boundary is deliberate. A caller supplies `clinic_id`, `reminder_hour_utc`, and `task_url`. The service accepts only an HTTPS task URL without query parameters or fragments, creates a daily UTC cron, and returns the concrete `job_id`. Patient names, contact details, and appointment data stay behind the clinic endpoint rather than entering the scheduler URL.
 
 ## The workflow I shipped
 
 The cron calls a clinic-owned endpoint once a day. That endpoint can select appointments approaching their confirmation deadline, apply consent and quiet-hour rules, and hand approved notifications to the clinic's existing delivery path. This repository owns the schedule registration; it does not send patient messages.
 
-I kept the example application-shaped: one HTTP route for real callers, one runnable script for a quick check, and one focused policy test. There is no generic SDK layer to learn. The Infrai client is a thin REST boundary that reads the response envelope before classifying the result, retries rate limits with backoff, and supplies a stable idempotency key when it creates the schedule.
+I spent about an hour keeping the example application-shaped: one HTTP route for real callers, one runnable script for a quick check, and a focused policy test. There is no generic SDK layer to learn. The Infrai client is a short REST boundary that reads the response envelope before classifying the result, retries rate limits with backoff, and supplies a stable idempotency key when it creates the schedule.
 
 ## Run the focused check
 
@@ -51,7 +51,7 @@ curl -X POST http://localhost:3000/reminder-schedules \
   -d '{"clinic_id":"east-wing","reminder_hour_utc":14,"task_url":"https://care.example/operations/appointment-reminders"}'
 ```
 
-Use an opaque clinic identifier and keep the task endpoint operational: it should look up due appointments on its own, then enforce the care team's notification policy. That split keeps schedule configuration observable while sensitive workflow data stays in the clinical system.
+Use an opaque clinic identifier and keep the task endpoint operational: it should look up due appointments on its own, then enforce the care team's notification policy. That split leaves schedule configuration observable while sensitive workflow data remains in the clinical system.
 
 ## License
 
@@ -67,4 +67,4 @@ The snippet above stays copy-paste simple. Before you ship, a few **required** s
 
 **Patient Deadline Reminder Service: Scheduled / background work**
 - **Patient Deadline Reminder Service:** Server-side jobs keep running and **consuming credit** — monitor `GET /v1/account/usage` and set an auto-recharge threshold.
-- **Patient Deadline Reminder Service:** Make handlers idempotent and use the queue's ack/retry so a redelivery does not double-process.
+- **Patient Deadline Reminder Service:** Make handlers idempotent and use the queue's ack/retry so a redelivery doesn't double-process.
