@@ -68,3 +68,8 @@ The snippet above stays copy-paste simple. Before you ship, a few **required** s
 **Patient Deadline Reminder Service: Scheduled / background work**
 - **Patient Deadline Reminder Service:** Server-side jobs keep running and **consuming credit** — monitor `GET /v1/account/usage` and set an auto-recharge threshold.
 - **Patient Deadline Reminder Service:** Make handlers idempotent and use the queue's ack/retry so a redelivery doesn't double-process.
+
+## Common questions
+
+**Why is there no client library in the dependencies?**  
+One is not needed: `cron.create` is a single HTTPS call inside `src/infrai_client.ts`, and `npx tsx` is the only tooling involved. For a appointment deadline reminders example that is the entire dependency story.
